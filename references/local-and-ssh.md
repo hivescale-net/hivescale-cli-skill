@@ -122,3 +122,5 @@ hivescale wol sender [--net <netCode>] --status                # 查看本机作
 
 - `hivescale advertise --services=<服务>`：本机声明为服务目的地（配合服务发现场景）。
 - `hivescale web --listen=127.0.0.1:8088`：启动本机 Web 管理界面（默认只监听回环地址；不要建议绑定 `0.0.0.0` 暴露到不可信网络）。
+- `hivescale syspolicy list [--json]`：查看本机 `hivescaled` 当前生效的 MDM / 系统策略快照（默认 `Device` scope），纯本地只读，走本机 LocalAPI，不需要控制面连通。表格模式的 `Origin` 列标识设置来自哪个策略源（MDM、策略文件或环境变量等），`Error` 列显示解析错误；`--json` 输出 `Snapshot` JSON（含 `Summary` 与策略项），适合做脚本解析。用于排查“某项客户端设置被本机策略强制或不生效”。
+- `hivescale syspolicy reload [--json]`：强制从本机策略源重新读取并合并设置、刷新本机生效快照后打印。只刷新本地策略缓存，不改控制面策略、不重启 daemon。注意它与 `drive` 不同——`syspolicy` 支持 `--json`，但不接受任何位置参数（多传参数会报 `usage:` 错误）。非 root 用户若返回 `policy access denied` / 权限不足，按 CLI 提示加 `sudo` 运行，不要尝试绕过权限。

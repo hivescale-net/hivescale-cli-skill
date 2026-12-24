@@ -29,7 +29,7 @@ description: 使用 hivescale CLI 管理 HiveScale 网络与设备、传输文�
 
 1. **flags 写在位置参数之前**：Go flag 语义，`hivescale machine remove --yes <机器编号>` 合法，把 flag 放到编号后会被当成多余位置参数报错（退出码 2）。`-flag` 与 `--flag` 均可。
 2. **修改类先 `--dry-run` 再执行**：所有管理面写命令支持 `--dry-run`（完整校验、输出计划、不落盘）。先 `--dry-run --json` 审阅，确认无误后去掉 `--dry-run` 执行。**`--dry-run` 与 `--yes` 互斥**，不能同时传。
-3. **破坏性操作必须经用户明确同意才加 `--yes`**：删除/移除设备或成员、吊销授权码、ACL 发布/回滚、删除 DNS/NAT/DERP 记录、`device install` 等命令带 `--yes` 后不再提示。AI 必须先向用户说明「操作对象 + 影响」并得到同意；非交互环境缺 `--yes` 会直接拒绝（退出码 2），不要绕过。
+3. **破坏性操作必须经用户明确同意**：删除/移除设备或成员、吊销授权码、ACL 发布/回滚、删除 DNS/NAT/DERP 记录、`device install` 等命令带 `--yes` 后不再提示。AI 必须先向用户说明「操作对象 + 影响」并得到同意；非交互环境缺 `--yes` 会直接拒绝（退出码 2），不要绕过。注意 `drive unshare` 没有任何确认参数或交互提示，执行即生效，同样必须先获得用户明确同意。
 4. **公网暴露单独确认**：`serve` 只在 HiveScale 网络内共享；`funnel` 会把服务暴露到**公网互联网**，使用前必须向用户说明并单独获得明确许可。
 5. **ACL 防锁死与防并发覆盖**：改 ACL 前先 `hivescale acl show <netCode>` 备份当前策略，再 `acl validate` → `acl publish --dry-run` → 用户同意 → `acl publish --yes`（可带 `--expected-revision N` 防止覆盖他人刚发布的版本）。
 6. **机密不落日志**：`key create` 返回的 `authKey`（设备授权码）是入网凭证，只交给需要的接收方，不写进公开日志、仓库或无关命令输出；带秘密的命令注意 shell history。
@@ -40,8 +40,9 @@ description: 使用 hivescale CLI 管理 HiveScale 网络与设备、传输文�
 | 用户意图 | 首选命令族 | 详细参考 |
 |---|---|---|
 | 本机/对端状态、IP、连通性 | `status`、`ip`、`ping`、`netcheck`、`whois` | [本机网络与 SSH](references/local-and-ssh.md) |
+| 排查本机策略/MDM 覆盖（某项设置被策略强制或不生效） | `syspolicy list [--json]`（只读）/ `syspolicy reload [--json]`（重读本地策略源） | [本机网络与 SSH](references/local-and-ssh.md) |
 | 在设备间发送/接收文件 | `file cp <文件...> <目标>:` / `file get`（Taildrop） | [文件传输与共享](references/file-and-sharing.md) |
-| 共享目录（WebDAV） | `drive share/list/unshare`（ALPHA，需节点属性与 ACL） | [文件传输与共享](references/file-and-sharing.md) |
+| 共享目录（WebDAV） | `drive share/list/rename/unshare`（ALPHA，入网即可共享；同用户未打 tag 设备默认可读写，跨用户配 ACL `grants`） | [文件传输与共享](references/file-and-sharing.md) |
 | 共享静态目录或本地端口服务 | `serve`（内网）/ `funnel`（公网） | [文件传输与共享](references/file-and-sharing.md) |
 | SSH 登录或跑远程命令、SCP | `ssh [user@]<host> [命令...]`（直连 `ssh`/`scp` 亦可） | [本机网络与 SSH](references/local-and-ssh.md) |
 | 入网、下线、子网路由宣告、出口节点、WOL | `up` / `down` / `set` / `exit-node` / `wol` / `remote-access` | [本机网络与 SSH](references/local-and-ssh.md) |
@@ -67,6 +68,13 @@ hivescale file get --conflict=rename ~/Downloads
 hivescale serve --bg /abs/path/to/share
 hivescale serve --bg 3000
 hivescale serve status --json
+
+# 持续读写目录共享（WebDAV，与客户端「共享空间」共用；drive 子命令无 flags，不要传 --json）
+hivescale drive share docs /abs/path/to/docs
+hivescale drive list
+
+# 查看本机 MDM/系统策略生效快照与来源（排查策略覆盖问题；支持 --json）
+hivescale syspolicy list --json
 
 # SSH 登录或执行远程命令（注意第一个参数必须是 [user@]<host>，ssh 选项写在 host 之后）
 hivescale ssh user@office-pc
