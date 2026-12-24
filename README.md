@@ -68,7 +68,7 @@ done
 
 - 技能主文件（文档站分发，推荐）：https://docs.hivescale.cn/skills/hivescale-cli/SKILL.md
 - 源码仓库（GitHub）：https://github.com/hivescale-net/hivescale-cli-skill
-- 全量文档（LLM 优化纯文本）：https://www.hivescale.cn/llms-full.txt
+- 全量文档（LLM 优化纯文本）：https://docs.hivescale.cn/llms-full.txt
 
 ## 前置条件
 
