@@ -24,13 +24,33 @@ hivescale-cli/                     # 标准 skill 目录（SKILL.md 直接位于
     └── local-and-ssh.md           # 本机网络命令（up/set/status/ping/wol 等）与 SSH 用法细节
 ```
 
-## 安装（推荐从文档站下载）
+## 安装
 
-技能源码托管在 GitHub，但**下载安装统一走文档站**（`docs.hivescale.cn` 静态分发，国内网络更稳定，无需访问 GitHub）。
+### 一键脚本（推荐：默认优先 GitHub，失败自动回退文档站）
 
-### Claude Code（从文档站一键下载）
+安装脚本托管在文档站（获取脚本本身不需要访问 GitHub），脚本内部会先用带超时限制的 `git clone --depth 1` 从 GitHub 源仓库拉取，若 GitHub 不可达、超时或本机没有 `git`，自动回退从文档站下载文件：
 
-用户级安装（所有项目可用）：
+```bash
+# 默认安装到 ~/.claude/skills/hivescale-cli
+curl -fsSL https://docs.hivescale.cn/skills/install.sh | bash -s -- --dir ~/.claude/skills hivescale-cli
+```
+
+常用参数：
+
+- `--dir ~/.codex/skills`（或 `--dir .claude/skills` 做项目级安装）：指定 skills **父目录**；也可用环境变量 `HIVESCALE_SKILLS_DIR` 指定。
+- `all`（或省略技能名）：同时安装 `hivescale-agent` 和 `hivescale-cli` 两个技能。
+- `--from-docs`：强制只从文档站下载（完全不碰 GitHub）。
+- `--from-github`：强制只从 GitHub 下载（失败不回退）。
+
+### 手动安装（二选一）
+
+方式 A：从 GitHub 克隆（能稳定访问 GitHub 时优先；仓库根目录即 `SKILL.md` 所在目录）：
+
+```bash
+git clone --depth 1 https://github.com/hivescale-net/hivescale-cli-skill.git ~/.claude/skills/hivescale-cli
+```
+
+方式 B：从文档站下载（GitHub 不可达时的备选）：
 
 ```bash
 SKILL_DIR="$HOME/.claude/skills/hivescale-cli"
@@ -42,20 +62,7 @@ for f in auth-and-safety file-and-sharing management local-and-ssh; do
 done
 ```
 
-- **项目级安装**：把上述 `SKILL_DIR` 改为 `<项目>/.claude/skills/hivescale-cli`。
-
-### Codex / 其他编排器
-
-- Codex 等同样识别 `SKILL.md` 目录约定的工具：把上面的下载目录 `SKILL_DIR` 改为对应的 skills 目录（如 `~/.codex/skills/hivescale-cli`）即可。
-- 不支持本地 skill 目录的环境：让 Agent 直接在线阅读 `https://docs.hivescale.cn/skills/hivescale-cli/SKILL.md` 及按需引用的 `references/*.md`。
-
-### 备选：从 GitHub 克隆
-
-仅在能稳定访问 GitHub 的环境中使用（仓库根目录即为标准 skill 目录，`SKILL.md` 直接在根下）：
-
-```bash
-git clone https://github.com/hivescale-net/hivescale-cli-skill.git ~/.claude/skills/hivescale-cli
-```
+- 不支持本地 skill 目录的环境：让 Agent 在线阅读 `https://docs.hivescale.cn/skills/hivescale-cli/SKILL.md` 及按需引用的 `references/*.md`（或阅读 GitHub 上的同名文件）。
 
 ## 在线版本与源码
 
